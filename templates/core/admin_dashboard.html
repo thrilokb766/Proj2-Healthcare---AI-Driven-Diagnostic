@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-2">
+    <div>
+        <h2>Admin Command Center</h2>
+        <p>System-wide monitoring and audit tracking.</p>
+
+        <!-- ✅ FIX: BUTTON INSIDE BLOCK -->
+        <a href="{% url 'admin_schedule' %}"
+           class="btn"
+           style="margin-top: 10px; display: inline-block;">
+           + Schedule Appointment
+        </a>
+    </div>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" placeholder="Search logs..." value="{{ q|default:'' }}">
+        <button type="submit" class="btn btn-sm">Filter</button>
+    </form>
+</div>
+
+<!-- ================= DASHBOARD STATS ================= -->
+<div class="grid-3 mb-2">
+    <div class="glass-card text-center">
+        <h4 style="color: var(--text-secondary);">Total Users</h4>
+        <h2 style="font-size: 2.5rem; margin: 0.5rem 0;">{{ total_users }}</h2>
+    </div>
+    <div class="glass-card text-center">
+        <h4 style="color: var(--text-secondary);">Medical Records</h4>
+        <h2 style="font-size: 2.5rem; margin: 0.5rem 0;">{{ total_records }}</h2>
+    </div>
+    <div class="glass-card text-center">
+        <h4 style="color: var(--text-secondary);">Appointments</h4>
+        <h2 style="font-size: 2.5rem; margin: 0.5rem 0;">{{ total_appts }}</h2>
+    </div>
+</div>
+
+<!-- ================= AUDIT LOGS ================= -->
+<div class="glass-card">
+    <h3>System Audit Logs</h3>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="font-size: 0.85rem; color: var(--text-secondary);">
+                        {{ log.timestamp|date:"M d, H:i:s" }}
+                    </td>
+                    <td><strong>{{ log.user.username|default:"System" }}</strong></td>
+                    <td>
+                        {% if log.action == 'LOGIN' %}
+                            <span class="badge badge-success">LOGIN</span>
+                        {% elif log.action == 'UPLOAD' %}
+                            <span class="badge badge-info">UPLOAD</span>
+                        {% elif log.action == 'DIAGNOSE' %}
+                            <span class="badge badge-success">DIAGNOSE</span>
+                        {% elif log.action == 'DELETE' %}
+                            <span class="badge badge-danger">DELETE</span>
+                        {% elif log.action == 'ACTIVATE' %}
+                            <span class="badge badge-success">ACTIVATE</span>
+                        {% elif log.action == 'DEACTIVATE' %}
+                            <span class="badge badge-warning">DEACTIVATE</span>
+                        {% elif log.action == 'ROLE_CHANGE' %}
+                            <span class="badge badge-info">ROLE</span>
+                        {% else %}
+                            <span class="badge">{{ log.action }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 0.9rem;">{{ log.details }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ================= USER MANAGEMENT ================= -->
+<div class="glass-card mt-2">
+    <h3>User Management</h3>
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><strong>{{ user.username }}</strong></td>
+
+                    <td>
+                        {% if user.profile.is_admin %}
+                            <span class="badge badge-success">Admin</span>
+                        {% elif user.profile.is_doctor %}
+                            <span class="badge badge-info">Doctor</span>
+                        {% else %}
+                            <span class="badge">Patient</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.is_active %}
+                            <span class="badge badge-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'activate_user' user.id %}" class="btn btn-sm btn-success">Activate</a>
+                        <a href="{% url 'deactivate_user' user.id %}" class="btn btn-sm btn-warning">Deactivate</a>
+                        <a href="{% url 'delete_user' user.id %}" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete this user?');">Delete</a>
+
+                        <br><br>
+
+                        <a href="{% url 'change_role' user.id 'admin' %}" class="btn btn-sm">Admin</a>
+                        <a href="{% url 'change_role' user.id 'doctor' %}" class="btn btn-sm">Doctor</a>
+                        <a href="{% url 'change_role' user.id 'patient' %}" class="btn btn-sm">Patient</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+.table-container {
+    max-height: 500px;
+    overflow-y: auto;
+    margin-top: 1rem;
+}
+</style>
+
+{% endblock %}

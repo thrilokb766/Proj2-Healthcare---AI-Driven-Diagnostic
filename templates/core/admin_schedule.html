@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card" style="max-width:600px; margin:auto;">
+    <h2>Admin Appointment Scheduling</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <!-- PATIENT -->
+        <label>Patient</label>
+        <select name="patient" required>
+            <option value="">Select Patient</option>
+            {% for user in users %}
+                {% if not user.profile.is_doctor and not user.profile.is_admin %}
+                    <option value="{{ user.id }}">{{ user.username }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+
+        <!-- DOCTOR -->
+        <label>Doctor</label>
+        <select name="doctor" required>
+            <option value="">Select Doctor</option>
+            {% for user in users %}
+                {% if user.profile.is_doctor %}
+                    <option value="{{ user.id }}">Dr. {{ user.username }}</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+
+        <!-- DATE -->
+        <label>Date & Time</label>
+        <input type="datetime-local" name="date" required>
+
+        <button class="btn" style="margin-top:10px;">
+            Create Appointment
+        </button>
+    </form>
+</div>
+{% endblock %}

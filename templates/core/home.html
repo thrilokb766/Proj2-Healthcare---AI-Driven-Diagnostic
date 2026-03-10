@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center mt-2" style="max-width: 800px; margin: 4rem auto;">
+    <h1 style="font-size: 3rem; margin-bottom: 1.5rem; color: var(--accent);">Intelligent Healthcare, Simplified.</h1>
+    <p style="font-size: 1.25rem;">Securely store medical records and get rapid, simulated AI diagnostic insights.
+        Connect with top doctors in seconds.</p>
+
+    <div class="mt-2" style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{% url 'register' %}" class="btn" style="font-size: 1.1rem; padding: 0.8rem 2rem;">Join as Patient</a>
+        <a href="{% url 'login' %}" class="btn btn-secondary" style="font-size: 1.1rem; padding: 0.8rem 2rem;">Sign
+            In</a>
+    </div>
+</div>
+
+<div class="grid-2 mt-2" style="margin-top: 5rem;">
+    <div class="glass-card">
+        <h3>Secure Storage</h3>
+        <p>HIPAA-compliant simulation for uploading and storing sensitive medical files (X-Rays, MRIs) securely.</p>
+    </div>
+    <div class="glass-card">
+        <h3>AI Diagnostics</h3>
+        <p>Experience the power of simulated advanced AI that processes your images and provides instant diagnostic
+            hints.</p>
+    </div>
+</div>
+{% endblock %}

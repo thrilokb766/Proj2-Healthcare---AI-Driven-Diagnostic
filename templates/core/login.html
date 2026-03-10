@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 500px; margin: 3rem auto;">
+    <h2 class="text-center">Welcome Back</h2>
+    <p class="text-center">Sign in to access your dashboard.</p>
+
+    <form method="post" class="mt-2">
+        {% csrf_token %}
+
+        <!-- ✅ GLOBAL ERROR (WRONG PASSWORD) -->
+        {% if form.non_field_errors %}
+        <div style="background: #ffdddd; color: #a00; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- INPUT FIELDS -->
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+
+            <!-- FIELD ERROR -->
+            {% if field.errors %}
+            <div style="color: var(--danger); font-size: 0.85rem; margin-top: 0.3rem;">
+                {% for error in field.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">
+            Sign In
+        </button>
+    </form>
+
+    <div class="text-center" style="margin-top: 1.5rem;">
+        <span style="color: var(--text-secondary);">Don't have an account?</span>
+        <a href="{% url 'register' %}" style="color: var(--accent); font-weight: 500;">
+            Register
+        </a>
+    </div>
+</div>
+
+{% endblock %}

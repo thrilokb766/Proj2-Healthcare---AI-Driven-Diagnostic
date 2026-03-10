@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CuraMind AI - Telehealth & Diagnostics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <a href="{% url 'home' %}" class="brand">CuraMind AI</a>
+            <nav class="nav-links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="nav-item">
+                        <span class="icon">📊</span> Dashboard
+                    </a>
+                    {% if user.profile.is_doctor %}
+                        <a href="{% url 'doctor_dashboard' %}" class="nav-item">
+                            <span class="icon">🩺</span> Patients
+                        </a>
+                    {% elif user.profile.is_admin %}
+                        <a href="{% url 'admin_dashboard' %}" class="nav-item">
+                            <span class="icon">🛡️</span> Logs
+                        </a>
+                    {% else %}
+                        <a href="{% url 'book_appointment' %}" class="nav-item">
+                            <span class="icon">📅</span> Bookings
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="nav-item logout">
+                        <span class="icon">🚪</span> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-item">Login</a>
+                    <a href="{% url 'register' %}" class="btn mt-1">Get Started</a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <div class="main-content">
+            <header>
+                <div class="user-info">
+                    {% if user.is_authenticated %}
+                        Welcome, <strong>{{ user.username }}</strong>
+                    {% endif %}
+                </div>
+            </header>
+            
+            <main>
+                {% block content %}
+                {% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

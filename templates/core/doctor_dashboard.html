@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-2">
+    <div>
+        <h2>Doctor Dashboard</h2>
+        <p>Expert clinical workspace for Dr. {{ user.username }}</p>
+    </div>
+    <form method="get" class="search-form">
+        <input type="text" name="q" placeholder="Search records..." value="{{ q|default:'' }}">
+        <button type="submit" class="btn btn-sm">Search</button>
+    </form>
+</div>
+
+<div class="grid-1 mb-2">
+
+    <!-- ================= APPOINTMENTS ================= -->
+    <div class="glass-card">
+        <h3>My Schedule</h3>
+        {% if appointments %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Date & Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td><strong>{{ appt.patient.username }}</strong></td>
+                    <td>{{ appt.date|date:"M d, Y" }}<br><small>{{ appt.date|date:"h:i A" }}</small></td>
+                    <td>{{ appt.reason|truncatechars:50|default:"Routine Checkup" }}</td>
+
+                    <td>
+                        {% if appt.status == 'Scheduled' %}
+                            <span class="badge badge-info">{{ appt.status }}</span>
+                        {% elif appt.status == 'Completed' %}
+                            <span class="badge badge-success">{{ appt.status }}</span>
+                        {% else %}
+                            <span class="badge badge-danger">{{ appt.status }}</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- 🔥 QUICK ACTION BUTTONS -->
+                    <td>
+                        <form action="{% url 'update_appointment_status' appt.id %}" method="post">
+                            {% csrf_token %}
+                            <select name="status" class="status-select">
+                                <option value="Scheduled" {% if appt.status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+
+                            <button type="submit" class="btn btn-sm">Update</button>
+                        </form>
+
+                        <!-- EXTRA QUICK ACTION -->
+                        <form action="{% url 'update_appointment_status' appt.id %}" method="post" style="margin-top:5px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="Completed">
+                            <button class="btn btn-sm btn-success">✔ Complete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No appointments scheduled.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ================= MEDICAL RECORDS ================= -->
+<div class="glass-card">
+    <h3>Patient Medical Records</h3>
+
+    {% if records %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patient</th>
+                <th>Record</th>
+                <th>AI Status</th>
+                <th>Doctor Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td><strong>{{ record.patient.username }}</strong></td>
+
+                <td>
+                    {{ record.title }}<br>
+
+                    <a href="{% url 'view_record_log' record.id %}" target="_blank" class="view-link">
+                        🔍 View
+                    </a> |
+                    <a href="{% url 'delete_record' record.id %}"
+                       onclick="return confirm('Delete permanently?')"
+                       style="color:red;">
+                       ❌ Delete
+                    </a>
+                </td>
+
+                <td>
+                    {% if record.ai_analysis_status == 'Completed' %}
+                        <span class="badge badge-success">AI Done</span>
+                    {% else %}
+                        <span class="badge badge-pending">Processing...</span>
+                    {% endif %}
+                </td>
+
+                <!-- 🔥 MAIN ACTION -->
+                <td>
+
+                    {% if record.ai_result %}
+                    <div class="ai-insight-box">
+                        <strong>AI:</strong> {{ record.ai_result }}
+                    </div>
+                    {% endif %}
+
+                    <form action="{% url 'update_diagnosis' record.id %}" method="post">
+                        {% csrf_token %}
+
+                        <input type="text" name="diagnosis"
+                               value="{{ record.diagnosis|default:'' }}"
+                               placeholder="Diagnosis..."
+                               style="width:100%; margin-bottom:5px;">
+
+                        <textarea name="comments"
+                                  rows="2"
+                                  placeholder="Doctor notes..."
+                                  style="width:100%;">{{ record.doctor_comments|default:'' }}</textarea>
+
+                        <button class="btn btn-secondary btn-sm">
+                            💾 Save Diagnosis
+                        </button>
+                    </form>
+
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+        <p>No medical records.</p>
+    {% endif %}
+</div>
+
+<!-- ================= STYLE ================= -->
+<style>
+.grid-1 { display: grid; }
+
+.status-select {
+    padding: 4px;
+    border-radius: 5px;
+}
+
+.btn-sm {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.ai-insight-box {
+    background: #e8fff5;
+    padding: 8px;
+    border-left: 4px solid green;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+</style>
+
+{% endblock %}
