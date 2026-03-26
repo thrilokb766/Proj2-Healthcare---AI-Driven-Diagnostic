@@ -387,3 +387,4 @@ def admin_create_appointment(request):
     return render(request, 'core/admin_schedule.html', {
         'users': users
     })
+# Week 3: Medical records and appointment logic implementation
