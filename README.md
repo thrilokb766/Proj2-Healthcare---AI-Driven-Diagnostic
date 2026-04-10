@@ -21,3 +21,4 @@ CuraMind is a modern, HIPAA-compliant telehealth and diagnostic SaaS platform de
 2. Run migrations: `python manage.py migrate`
 3. Start the server: `python manage.py runserver 8002`
 Final Version: Project Completed and Ready for Deployment
+
